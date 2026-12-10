@@ -1,0 +1,91 @@
+:root {
+  color: #361917;
+  background: #291b1e;
+  font-family: Arial, sans-serif;
+  --wine: #761a1b;
+  --line: #bba793;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.key-intro {
+
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #502b24, #241215 75%);
+}
+.key-intro canvas {
+  height: clamp(80px, 22svh, 172px);
+  width: auto;
+  filter: drop-shadow(0 6px 9px #14090988);
+}
+.skip-intro {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  background: transparent;
+  border: 0;
+  padding: 14px;
+  color: #e7d5c1;
+  cursor: pointer;
+}
+h1, h2, p { margin: 0; }
+
+.invitation {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #291b1e;
+}
+
+.masthead, footer {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 15px clamp(16px, 3vw, 48px);
+}
+
+.masthead {
+  color: #eddec8;
+  background: #322024;
+  border-bottom: 1px solid #aa85614d;
+  padding-top: max(12px, env(safe-area-inset-top));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  font-size: .7rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: .2em;
+}
+
+.masthead-rule { flex: 1; height: 1px; background: var(--line); }
+.menu-link, .menu-entry a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #b59571;
+  border-radius: 3px;
+  color: #fff1dc;
+  font: 500 .92rem/1.2 Arial, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  text-decoration: none;
+}
+.menu-entry, .menu-message { color: #f8ebcf; text-align: center; }
+.menu-message { padding: 12px 16px; }
+.menu-entry { min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 20px; padding: 20px; }
+footer {
+  justify-content: center;
+  background: #57191b;
+  color: #f8ebcf;
+  font: italic 1.12rem Georgia, serif;
+  padding-bottom: max(15px, env(safe-area-inset-bottom));
+}
+footer span { font-size: .7rem; color: #d2ad72; }
+
+
+
