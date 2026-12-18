@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 450" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="round">
+      <stop stop-color="#1a0502" stop-opacity=".83"/>
+      <stop offset=".13" stop-color="#400d04" stop-opacity=".25"/>
+      <stop offset=".32" stop-color="#ffb96e" stop-opacity=".25"/>
+      <stop offset=".56" stop-color="#ff985e" stop-opacity=".06"/>
+      <stop offset=".85" stop-color="#280604" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#230404" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="ends" x2="0" y2="1">
+      <stop stop-color="#ffb568" stop-opacity=".6"/>
+      <stop offset=".035" stop-color="#571904" stop-opacity=".1"/>
+      <stop offset=".92" stop-color="#360906" stop-opacity="0"/>
+      <stop offset=".99" stop-color="#250301" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#efa153" stop-opacity=".52"/>
+    </linearGradient>
+    <path id="joint" d="M37 -2C25 24 32 76 30 122S32 216 30 265S24 414 37 452"/>
+  </defs>
+  <path fill="url(#round)" d="M37 -2C25 24 32 76 30 122S32 216 30 265S24 414 37 452H0V-2Z"/>
+  <path fill="url(#ends)" d="M0 0H49V450H0Z"/>
+  <g fill="none">
+    <use href="#joint" stroke="#210302" stroke-width="11" opacity=".15"/>
+    <use href="#joint" stroke="#210302" stroke-width="5" opacity=".3"/>
+    <use href="#joint" stroke="#160301" stroke-width="1.5" opacity=".58"/>
+    <use href="#joint" x="3" stroke="#ffa668" stroke-width="1.2" opacity=".55"/>
+    <path stroke="#ffca86" opacity=".55" d="M3 23Q7 1 32 3M6 24Q13 15 28 19M3 426Q13 433 30 427M8 440Q15 448 34 446"/>
+    <path stroke="#ffc18a" stroke-width=".8" opacity=".44" d="M5 26L11 16L10 11L19 8L22 3M22 8L26 12L31 11M7 29L14 19M6 79L21 65M7 84L15 76M16 145L24 139M26 206L19 212L13 211L5 223M14 211L12 205M19 350L7 359M4 403L17 388M6 420L12 423L14 431L25 439L26 446M24 438L31 437M7 430L16 434"/>
+  </g>
+</svg>

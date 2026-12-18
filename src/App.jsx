@@ -1,28 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import frames from './assets/llave-giro.webp'
 import Book from './Book.jsx'
+import Game, { MenuLink, Welcome } from './Game.jsx'
 import { resolveMenuEntry } from './menuEntry.js'
 import './landing.css'
 
 const menu = resolveMenuEntry(new URL(window.location.href),
   import.meta.env.VITE_NEVUPAY_ORIGIN, import.meta.env.VITE_HOUSE_PICKUP_TOKEN)
 
-function DirectMenu() {
-  useEffect(() => {
-    if (menu.href) window.location.replace(menu.href)
-  }, [])
-  return (
-    <main className="menu-entry">
-      <h1>HOUSE</h1>
-      <p role="status">{menu.href ? 'Abriendo la carta…' : menu.message}</p>
-      <a href={menu.href || menu.landingHref || '/'}>{menu.href ? 'Abrir carta' : 'Ver el libro'}</a>
-    </main>
-  )
-}
-
 function Landing() {
   const canvasRef = useRef(null)
-  const [intro, setIntro] = useState(!menu.scanned)
+  const [intro, setIntro] = useState(!menu.scanned && !window.location.hash)
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -72,10 +60,9 @@ function Landing() {
         <header className="masthead">
           <span>House</span>
           <span className="masthead-rule" aria-hidden="true" />
-          <span>Pub · Club</span>
-          {menu.href && <a className="menu-link" href={menu.href}>{menu.scanned ? 'Ver carta' : 'Carta de barra'}</a>}
+          <a className="menu-link" href="#jugar">Jugar</a>
+          <MenuLink menu={menu} />
         </header>
-        {menu.message && <p className="menu-message" role="status">{menu.message}</p>}
         <Book />
         <footer><span aria-hidden="true">✦</span> Nos vemos en casa <span aria-hidden="true">✦</span></footer>
       </main>
@@ -84,5 +71,16 @@ function Landing() {
 }
 
 export default function App() {
-  return menu.direct ? <DirectMenu /> : <Landing />
+  const [route, setRoute] = useState(window.location.hash)
+  useEffect(() => {
+    function navigate() {
+      setRoute(window.location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  if (route.startsWith('#jugar')) return <Game menu={menu} route={route} />
+  if (route === '#inicio' || (menu.scanned && route !== '#libro')) return <Welcome menu={menu} />
+  return <Landing />
 }

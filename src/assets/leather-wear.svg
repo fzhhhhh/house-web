@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 375" preserveAspectRatio="none">
+  <defs>
+    <g id="split" fill="none" stroke-linejoin="round">
+      <path d="M270 31L261 27L255 29L249 26L243 27L234 24L229 25L217 21M256 29L258 35L256 40L261 49L259 59L267 76M261 49L254 50L247 57L243 56L236 65M247 57L247 64L243 72M268 41L257 34M242 27L241 22L237 19L236 10L228 0M236 10L224 13L214 10L201 12L195 8L184 8"/>
+      <path d="M270 94L265 103L265 110L259 113L255 120L248 121L240 129L233 131L228 137M260 112L259 106L256 103L258 93M249 121L250 133L247 139M221 0L214 7L214 10" stroke-width=".45"/>
+    </g>
+    <g id="corner">
+      <use href="#split" stroke="#230900" stroke-width=".95"/>
+      <use href="#split" y=".7" stroke="#e59d5c" stroke-width=".55"/>
+      <path fill="#e7a364" d="M270 40L267 39L268 36L263 30L265 25L263 20L258 16L257 11L245 5L238 4L234 0H270ZM266 75L264 69L266 67L268 62L270 61V70ZM255 30L244 27L249 27ZM223 3L212 2L209 5L198 2L216 1Z"/>
+    </g>
+  </defs>
+  <use href="#corner" opacity=".68"/>
+  <use href="#corner" transform="translate(0 375) scale(-.65 -.43) translate(-270 0)" opacity=".4"/>
+  <use href="#corner" transform="translate(270 375) scale(.84 -.66) translate(-270 0)" opacity=".5"/>
+  <path stroke="#fac486" opacity=".42" fill="none" stroke-width=".6" d="M7 9L64 6L97 7M5 11L4 55L6 64L5 76M267 192L263 201L261 214L257 218L258 224L248 236M261 214L265 224L264 227L270 235M18 131L47 110M16 142L26 130M27 143L40 132M217 308L249 281M17 344L52 313M116 372L143 369L182 370"/>
+</svg>

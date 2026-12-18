@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 375" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fold" x1="0" y1="0" x2=".82" y2="1">
+      <stop stop-color="#915731"/>
+      <stop offset=".46" stop-color="#deb57f"/>
+      <stop offset=".82" stop-color="#ffe7ba"/>
+      <stop offset="1" stop-color="#fff5d9"/>
+    </linearGradient>
+    <radialGradient id="stain">
+      <stop stop-color="#a5521012"/>
+      <stop offset=".93" stop-color="#a5521022"/>
+      <stop offset="1" stop-color="#a5521000"/>
+    </radialGradient>
+  </defs>
+  <path fill="#572607" opacity=".21" d="M264 375Q281 371 300 338L300 375Z"/>
+  <path fill="#b37a43" d="M269 375Q287 367 300 340V375Z"/>
+  <path fill="#f2ce93" d="M276 375Q290 367 300 349V375Z"/>
+  <path fill="#542707" opacity=".24" d="M265 375Q279 366 277 357Q290 357 300 340Q290 368 265 375"/>
+  <path fill="url(#fold)" d="M265 375Q279 367 279 356Q291 356 300 340Q288 366 265 375"/>
+  <g stroke="#984915" fill="none" stroke-width=".55" opacity=".43">
+    <path d="M300 327L296 339L293 341L290 347L276 355L273 360L257 371L251 375M276 355L267 358L259 364M287 350L289 340"/>
+    <path d="M300 6L283 4L277 1L263 0M299 17L293 10L282 9L265 2"/>
+  </g>
+  <ellipse fill="url(#stain)" cx="297" cy="98" rx="8" ry="15"/>
+  <ellipse fill="url(#stain)" cx="98" cy="376" rx="25" ry="7"/>
+  <path stroke="#893d09" opacity=".32" stroke-width="1.3" stroke-linecap="round" d="M284 94h.2M290 86h.1M291 91h1M296 102h.4M289 106h.1M289 99h.5M279 93h.1M292 329h.5M259 361h.1M246 367h.8M251 364h.2M80 373h.5M92 369h.1M87 370h.4M101 371h.1M28 5h.4M31 8h.1"/>
+</svg>
