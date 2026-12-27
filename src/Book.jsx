@@ -3,7 +3,7 @@ import openingLogo from './assets/house-con-llave.png'
 import keyImage from './assets/llave-dorada-maximo-detalle.svg'
 import './book.css'
 
-const openingDay = 'Sábado 19'
+const openingDay = 'Sábado 26'
 const passages = [
   'Teníamos ganas de algo distinto. Pub-Club.',
   `Apertura de HOUSE. ${openingDay} de diciembre, 23:30 hs. Pub · Club · +20.`,

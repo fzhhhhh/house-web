@@ -48,8 +48,8 @@ export function Welcome({ menu }) {
       <div className="choices">
         <MenuLink menu={menu} label="Carta" />
         <a className="game-primary" href="#jugar">Jugar <small>Rompé el hielo</small></a>
+        <a href="#libro">Ver el libro</a>
       </div>
-      <a className="game-back" href="#libro">Ver el libro</a>
     </main>
   )
 }
