@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { decks, shuffle } from './decks.js'
+import { decks, newRound } from './decks.js'
+import { cardData, newRoundId, soloEvent } from './feedback.js'
+import Reactions from './Reactions.jsx'
 import keyImage from './assets/llave-dorada-maximo-detalle.svg'
 import './game.css'
 
@@ -10,13 +12,19 @@ function loadRounds() {
   const rounds = {}
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey)) || {}
-    for (const { id, cards } of decks) {
-      const { order, index } = saved[id] || {}
-      if (Array.isArray(order) && order.length === cards.length &&
-          new Set(order).size === cards.length &&
+    for (const deck of decks) {
+      const { id, cards } = deck
+      const { order, index, roundId, reaction } = saved[id] || {}
+      if (Array.isArray(order) && order.length <= cards.length &&
+          new Set(order).size === order.length &&
           order.every(n => Number.isInteger(n) && n >= 0 && n < cards.length) &&
-          Number.isInteger(index) && index >= 0 && index <= cards.length) {
-        rounds[id] = { order, index }
+          Number.isInteger(index) && index >= 0 && index <= order.length) {
+        const sameDeck = order.length === cards.length
+        rounds[id] = {
+          ...(sameDeck ? { order, index } : newRound(deck, order.slice(0, index))),
+          roundId: sameDeck && /^[a-f0-9-]{32,36}$/i.test(roundId) ? roundId : newRoundId(),
+          reaction: sameDeck && ['like', 'dislike'].includes(reaction) ? reaction : null,
+        }
       }
     }
   } catch {
@@ -54,7 +62,7 @@ export function Welcome({ menu }) {
   )
 }
 
-export function CardStack({ deck, round, onAdvance, shared = false, disabled = false }) {
+export function CardStack({ deck, round, onAdvance, shared = false, disabled = false, feedback }) {
   const gesture = useRef(null)
   const card = useRef(null)
   const [leaving, setLeaving] = useState(false)
@@ -95,7 +103,7 @@ export function CardStack({ deck, round, onAdvance, shared = false, disabled = f
       return
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      onAdvance()
+      onAdvance(direction < 0 ? 'pass' : 'next')
       return
     }
     setLeaving(true)
@@ -114,7 +122,7 @@ export function CardStack({ deck, round, onAdvance, shared = false, disabled = f
     }
     if (top.isConnected) {
       setLeaving(false)
-      onAdvance()
+      onAdvance(direction < 0 ? 'pass' : 'next')
     }
   }
 
@@ -144,7 +152,7 @@ export function CardStack({ deck, round, onAdvance, shared = false, disabled = f
                 <span className="game-kicker">{deck.name}</span>
                 <img src={keyImage} alt="" draggable={false} />
                 <p>{deck.cards[id]}</p>
-                <small>{round.cardNumber ?? round.index + offset + 1} / {deck.cards.length}</small>
+                <small>{round.cardNumber ?? round.index + offset + 1} / {round.cardCount ?? deck.cards.length}</small>
               </div>}
               <div className="card-back" aria-hidden="true">
                 <img src={keyImage} alt="" draggable={false} />
@@ -154,6 +162,7 @@ export function CardStack({ deck, round, onAdvance, shared = false, disabled = f
           </article>
         ))}
       </div>
+      <Reactions key={round.index} {...feedback} disabled={leaving || feedback.disabled} />
       {!disabled && <div className="game-actions">
         <button disabled={leaving} onClick={() => draw(-1)}>Pasar</button>
         <button disabled={leaving} className="game-primary" onClick={() => draw(1)}>Otra carta</button>
@@ -179,7 +188,7 @@ function LocalGame({ menu, route }) {
 
   useEffect(() => {
     if (deck && !round) {
-      const fresh = shuffle(deck.cards.length)
+      const fresh = { ...newRound(deck), roundId: newRoundId() }
       setRounds(current => ({ ...current, [deck.id]: fresh }))
     }
   }, [deck, round])
@@ -194,15 +203,33 @@ function LocalGame({ menu, route }) {
     }
   }, [rounds])
 
-  function advance() {
+  const currentId = round?.order[round.index]
+  const roundId = round?.roundId
+  const number = round && round.index + 1
+  useEffect(() => {
+    if (currentId != null) soloEvent(cardData(deck.id, currentId, number, roundId), 'shown')
+  }, [deck, currentId, number, roundId])
+
+  async function react(value) {
+    const ok = await soloEvent(cardData(deck.id, currentId, number, roundId), 'reaction', value)
+    if (ok) setRounds(current => {
+      const active = current[deck.id]
+      if (active.roundId !== roundId || active.index !== round.index) return current
+      return { ...current, [deck.id]: { ...active, reaction: value } }
+    })
+    return ok
+  }
+
+  function advance(type) {
+    soloEvent(cardData(deck.id, currentId, number, roundId), type)
     setRounds(current => ({
       ...current,
-      [deck.id]: { ...round, index: round.index + 1 },
+      [deck.id]: { ...round, index: round.index + 1, reaction: null },
     }))
   }
 
   function replay() {
-    const fresh = shuffle(deck.cards.length, round.order.at(-1))
+    const fresh = { ...newRound(deck), roundId: newRoundId() }
     setRounds(current => ({ ...current, [deck.id]: fresh }))
   }
 
@@ -237,7 +264,8 @@ function LocalGame({ menu, route }) {
             <a className="game-back" href="#jugar/local">Elegir otro modo</a>
           </div>
         ) : (
-          <CardStack key={deck.id} deck={deck} round={round} onAdvance={advance} />
+          <CardStack key={deck.id} deck={deck} round={round} onAdvance={advance}
+            feedback={{ selected: round.reaction, onReact: react }} />
         ))}
         <p className="game-note">Cualquiera puede pasar, sin penalización.</p>
         {!saved && <p role="status">Este navegador solo guarda la ronda mientras la pestaña siga abierta.</p>}

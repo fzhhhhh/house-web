@@ -63,6 +63,8 @@
 .table-game button:disabled { cursor: default; opacity: .55; }
 .table-game .choices { margin-top: 20px; gap: 10px; }
 .table-game .choices button { padding: 12px; }
+.table-game .solo-choice { width: min(100%, 330px); }
+.solo-choice a { min-height: 48px; padding: 12px; font-size: 1.2rem; }
 .turn-name { margin-top: 12px; font: italic 1.3rem Georgia, serif; color: #ffda9b; overflow-wrap: anywhere; }
 .players { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; }
 .players li {
@@ -71,7 +73,31 @@
 }
 .table-game .game-note { margin-top: 12px; overflow-wrap: anywhere; }
 .table-game .ice-card { margin-block: 14px 22px; }
-.table-game .shared-stack:not(:has(+ .game-actions)) { cursor: default; }
+.table-game .shared-stack:not(:has(+ .feedback + .game-actions)) { cursor: default; }
+.feedback { margin: 0 auto 12px; }
+.feedback [role="group"] { display: flex; justify-content: center; gap: 8px; }
+.feedback button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 24px;
+  border: 1px solid #c79e78a6;
+  color: #faecd5;
+  font: 500 .87rem Arial, sans-serif;
+}
+.feedback button span { font-size: 1rem; }
+.feedback button[aria-pressed="true"] {
+  background: #f7dfb8;
+  color: #53181a;
+  border-color: #ffedca;
+  box-shadow: 0 2px 10px #20070850;
+}
+.feedback button:focus-visible { outline: 2px solid #ffedca; outline-offset: 2px; }
+.feedback button:disabled { cursor: default; opacity: .6; }
+.feedback p { margin-top: 8px; font-size: .85rem; color: #f7dfbd; }
 @media (prefers-reduced-motion: no-preference) {
   .shared-stack .ice-card:first-child .card-faces { animation: reveal 400ms ease-out; }
   @keyframes reveal { from { transform: rotateY(180deg); } to { transform: rotateY(0); } }
@@ -157,8 +183,9 @@
   .masthead .menu-link { padding: 0 10px; }
 }
 @media (max-width: 650px), (pointer: coarse) and (max-height: 550px) {
+  .game-stage:has(.feedback) { padding-block: 8px; }
   .ice-card {
-    width: min(100%, clamp(218px, 75svh - 222px, 358px));
+    width: min(100%, clamp(218px, 75svh - 273px, 358px));
     aspect-ratio: 3 / 4;
     min-height: min-content;
     margin-inline: auto;

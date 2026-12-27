@@ -8,9 +8,11 @@ export function validState(state) {
         typeof p.online === 'boolean')) return false
   if (state.phase === 'lobby' || state.phase === 'finished') return true
   const deck = decks.find(d => d.id === state.mode)
+  const count = state.cardCount ?? 20
   return state.phase === 'playing' && !!deck && Number.isInteger(state.cardIndex) &&
+    Number.isInteger(count) && count > 0 && count <= deck.cards.length &&
     state.cardIndex >= 0 && state.cardIndex < deck.cards.length &&
-    Number.isInteger(state.cardNumber) && state.cardNumber > 0 && state.cardNumber <= deck.cards.length
+    Number.isInteger(state.cardNumber) && state.cardNumber > 0 && state.cardNumber <= count
 }
 
 export function connectTable(origin, credentials, events) {
@@ -50,7 +52,7 @@ export function connectTable(origin, credentials, events) {
       identity = { ...identity, resumeToken: reply.resumeToken }
       current = null
       joined = true
-      events.joined(reply.playerId, reply.resumeToken)
+      events.joined(reply.playerId, reply.resumeToken, reply.myReaction ?? null)
       accept(reply.state)
     })
   })
@@ -92,5 +94,20 @@ export function connectTable(origin, credentials, events) {
     if (leave) socket.timeout(8000).emit('game:leave', ack)
     else socket.timeout(8000).emit('game:action', { roomId: current.roomId, revision, type, mode }, ack)
   }
-  return { send, close }
+  // Votar no consume el turno, no utiliza el bloqueo de acciones ni cambia la revisión.
+  async function react(card, value) {
+    if (closed || !joined || !socket.connected || current?.phase !== 'playing' ||
+        !card.roundId || current.roundId !== card.roundId || current.mode !== card.mode ||
+        current.cardNumber !== card.cardNumber) return false
+    const connection = socket.id
+    try {
+      const reply = await socket.timeout(5000).emitWithAck('game:reaction', {
+        ...card, roomId: current.roomId, value,
+      })
+      return !closed && connection === socket.id && reply?.ok === true
+    } catch {
+      return false
+    }
+  }
+  return { send, close, react }
 }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { CardStack, MenuLink } from './Game.jsx'
 import { connectTable } from './tableSession.js'
-import { decks } from './decks.js'
+import { decks, tableCard } from './decks.js'
+import { cardData } from './feedback.js'
 import keyImage from './assets/llave-dorada-maximo-detalle.svg'
 
 const origin = import.meta.env.VITE_HOUSE_GAME_ORIGIN
@@ -38,6 +39,8 @@ export default function TableGame({ menu }) {
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
   const [pending, setPending] = useState(false)
+  const [reaction, setReaction] = useState(null)
+  const lastCard = useRef(null)
   const connection = useRef(null)
   const resume = useRef(entry?.resumeToken)
 
@@ -61,7 +64,9 @@ export default function TableGame({ menu }) {
         return failed('CONFIG')
       }
       connection.current = connectTable(url.origin, { ...entry, tableToken: menu.tableToken }, {
-        joined(id, resumeToken) {
+        joined(id, resumeToken, myReaction) {
+          lastCard.current = null
+          setReaction(myReaction)
           resume.current = resumeToken
           setMe(id)
           setOffline(false)
@@ -72,7 +77,13 @@ export default function TableGame({ menu }) {
         failed,
         offline: () => setOffline(true),
         pending: setPending,
-        state: next => { setRoom(next); setError('') },
+        state: next => {
+          const key = [next.roomId, next.roundId, next.phase, next.cardNumber].join(':')
+          if (lastCard.current && lastCard.current !== key) setReaction(null)
+          lastCard.current = key
+          setRoom(next)
+          setError('')
+        },
         error: setError,
       })
     } catch { failed('CONFIG') }
@@ -85,6 +96,14 @@ export default function TableGame({ menu }) {
   const mine = room?.turnId === me
   const ready = online.length >= 2 && !pending && !offline
   const deck = decks.find(d => d.id === room?.mode)
+  const cardCount = room?.cardCount ?? 20
+  const currentId = room?.phase === 'playing' ? tableCard(deck, room) : null
+  async function react(value) {
+    const key = lastCard.current
+    const ok = await connection.current.react(cardData(deck.id, currentId, room.cardNumber, room.roundId), value)
+    if (ok && lastCard.current === key) setReaction(value)
+    return ok
+  }
   function send(type, mode) {
     setError('')
     connection.current?.send(type, mode, room.revision)
@@ -116,7 +135,7 @@ export default function TableGame({ menu }) {
             <button className="game-primary" disabled={!name.trim()}>{resume.current ? 'Reconectar' : 'Entrar a la mesa'}</button>
             <small>Para sumarse, cada persona escanea el mismo QR.</small>
           </form> : <p className="game-note">El multijugador todavía no está disponible.</p>}
-          <div className="choices">
+          <div className="choices solo-choice">
             <a href="#jugar/local">Jugar con un solo celular</a>
           </div>
         </>}
@@ -127,8 +146,9 @@ export default function TableGame({ menu }) {
             <p className="turn-name" aria-live="polite">{online.length < 2 ? 'Esperando a otra persona…'
               : mine ? 'Es tu turno' : 'Turno de ' + (active?.name || '…')}</p>
             <CardStack key={room.cardNumber} shared disabled={!mine || !ready} deck={deck}
-              round={{ order: room.cardNumber === deck.cards.length ? [room.cardIndex] : [room.cardIndex, null],
-                index: 0, cardNumber: room.cardNumber }}
+              feedback={{ selected: reaction, onReact: react, disabled: offline || pending }}
+              round={{ order: [currentId, ...(room.cardNumber < cardCount ? [null] : [])],
+                index: 0, cardNumber: room.cardNumber, cardCount }}
               onAdvance={type => send(type)} />
             <p className="game-note">{online.length} en línea · Podés pasar sin penalización.</p>
           </> : <>
