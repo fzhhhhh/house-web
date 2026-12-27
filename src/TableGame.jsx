@@ -116,7 +116,9 @@ export default function TableGame({ menu }) {
             <button className="game-primary" disabled={!name.trim()}>{resume.current ? 'Reconectar' : 'Entrar a la mesa'}</button>
             <small>Para sumarse, cada persona escanea el mismo QR.</small>
           </form> : <p className="game-note">El multijugador todavía no está disponible.</p>}
-          <a className="game-back" href="#jugar/local">Jugar con un solo celular</a>
+          <div className="choices">
+            <a href="#jugar/local">Jugar con un solo celular</a>
+          </div>
         </>}
         {entry && !room && <p className="game-note" role="status">Entrando a la mesa…</p>}
         {room && <>
